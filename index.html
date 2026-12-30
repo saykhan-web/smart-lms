@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMART LMS — Sistem Manajemen Pembelajaran</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f294a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #f8fafc; }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body class="text-slate-800">
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed top-4 right-4 z-50 hidden px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white no-print"></div>
+
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="min-h-screen grid md:grid-cols-2">
+    <div class="hidden md:flex flex-col justify-between p-12 text-white" style="background:#0f294a">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-blue-600 flex items-center justify-center font-bold text-lg">SL</div>
+        <div>
+          <h1 class="text-xl font-bold leading-tight">SMART LMS</h1>
+          <p class="text-xs text-blue-200" id="loginSchoolName">Sistem Manajemen Pembelajaran</p>
+        </div>
+      </div>
+      <div>
+        <h2 class="text-3xl font-bold leading-snug mb-3">Platform Pembelajaran Terintegrasi Satu Sekolah</h2>
+        <p class="text-blue-200 text-sm">Mendukung jenjang SD, SMP, SMA, dan SMK dengan backend Google Apps Script, database Google Sheets, dan Gemini AI.</p>
+      </div>
+      <p class="text-xs text-blue-300">Zona Waktu: WIB (Asia/Jakarta)</p>
+    </div>
+
+    <div class="flex items-center justify-center p-6 bg-slate-50">
+      <form id="loginForm" class="w-full max-w-md bg-white rounded-2xl border border-slate-200 p-8 shadow-sm">
+        <h3 class="text-2xl font-bold text-slate-900 mb-1">Masuk ke SMART LMS</h3>
+        <p class="text-sm text-slate-500 mb-6">Gunakan akun resmi sekolah Anda.</p>
+
+        <label class="block text-sm font-medium text-slate-700 mb-1">Username</label>
+        <input id="loginUsername" required autocomplete="username"
+          class="w-full px-4 py-2.5 rounded-xl border border-slate-300 mb-4 focus:outline-none focus:ring-2 focus:ring-blue-600" placeholder="Masukkan username" />
+
+        <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+        <div class="relative mb-6">
+          <input id="loginPassword" type="password" required autocomplete="current-password"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 pr-12 focus:outline-none focus:ring-2 focus:ring-blue-600" placeholder="Masukkan password" />
+          <button type="button" onclick="togglePass()" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-700">
+            <i data-lucide="eye" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <button id="btnLogin" type="submit"
+          class="w-full py-2.5 rounded-xl text-white font-semibold transition" style="background:#1d4ed8">
+          Masuk
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- APP VIEW -->
+  <div id="appView" class="hidden min-h-screen flex">
+    <!-- SIDEBAR -->
+    <aside class="w-64 shrink-0 text-white flex flex-col no-print" style="background:#0f294a">
+      <div class="p-5 flex items-center gap-3 border-b border-white/10">
+        <div id="appLogo" class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center font-bold">SL</div>
+        <div class="min-w-0">
+          <div class="font-bold text-sm truncate" id="appSchoolName">SMART LMS</div>
+          <div class="text-xs text-blue-200 truncate" id="appUserRole">-</div>
+        </div>
+      </div>
+      <nav class="p-3 space-y-1 flex-1" id="navMenu">
+        <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-left bg-blue-900">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+        </button>
+        <button data-tab="users" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-left hover:bg-white/10">
+          <i data-lucide="users" class="w-4 h-4"></i> Manajemen Pengguna
+        </button>
+        <button data-tab="announcements" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-left hover:bg-white/10">
+          <i data-lucide="megaphone" class="w-4 h-4"></i> Pengumuman
+        </button>
+        <button data-tab="ai" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-left hover:bg-white/10">
+          <i data-lucide="sparkles" class="w-4 h-4"></i> Asisten Gemini AI
+        </button>
+        <button data-tab="school" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-left hover:bg-white/10">
+          <i data-lucide="school" class="w-4 h-4"></i> Profil Sekolah
+        </button>
+      </nav>
+      <div class="p-3 border-t border-white/10">
+        <button onclick="logout()" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-red-200 hover:bg-white/10">
+          <i data-lucide="log-out" class="w-4 h-4"></i> Keluar
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between no-print">
+        <h2 id="pageTitle" class="text-lg font-bold text-slate-900">Dashboard</h2>
+        <div class="flex items-center gap-3">
+          <select id="roleSwitcher" onchange="switchRole(this.value)" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"></select>
+          <span id="headerUser" class="text-sm font-medium text-slate-700"></span>
+        </div>
+      </header>
+      <main id="mainContent" class="p-6 space-y-6 flex-1 overflow-y-auto"></main>
+    </div>
+  </div>
+
+  <script>
+    // ========================================================
+    // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA (/exec)
+    // ========================================================
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxpveYDpTzOVhwVelNtz47fVxaT7i-b3OklfWox4dO1eiJ_NTBhGqvIQ2T7cYjx63HF/exec';
+
+    let SESSION = JSON.parse(localStorage.getItem('smart_lms_session') || 'null');
+
+    function showToast(msg, type = 'success') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'fixed top-4 right-4 z-50 px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white no-print ' +
+        (type === 'error' ? 'bg-red-600' : 'bg-emerald-600');
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3500);
+    }
+
+    function togglePass() {
+      const p = document.getElementById('loginPassword');
+      p.type = p.type === 'password' ? 'text' : 'password';
+    }
+
+    async function apiCall(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, token: SESSION?.token || '' })
+      });
+      return await res.json();
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnLogin');
+      btn.disabled = true; btn.textContent = 'Memproses...';
+      try {
+        const res = await apiCall({
+          action: 'login',
+          username: document.getElementById('loginUsername').value.trim(),
+          password: document.getElementById('loginPassword').value
+        });
+        if (!res.ok) return showToast(res.error || 'Login gagal', 'error');
+        SESSION = res;
+        localStorage.setItem('smart_lms_session', JSON.stringify(SESSION));
+        enterApp();
+        showToast('Selamat datang, ' + res.user.full_name);
+      } catch (err) {
+        showToast('Gagal terhubung ke server Apps Script.', 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Masuk';
+      }
+    });
+
+    function enterApp() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      document.getElementById('headerUser').textContent = SESSION.user.full_name;
+      document.getElementById('appUserRole').textContent = SESSION.user.active_role;
+      document.getElementById('appSchoolName').textContent = SESSION.school?.name || 'SMART LMS';
+      document.getElementById('appLogo').textContent = SESSION.school?.logo_initials || 'SL';
+
+      const rs = document.getElementById('roleSwitcher');
+      rs.innerHTML = (SESSION.user.roles || []).map(r =>
+        `<option value="${r}" ${r === SESSION.user.active_role ? 'selected' : ''}>${r}</option>`
+      ).join('');
+      openTab('dashboard');
+      lucide.createIcons();
+    }
+
+    async function switchRole(roleCode) {
+      const res = await apiCall({ action: 'switch_role', role_code: roleCode });
+      if (res.ok) {
+        SESSION.user.active_role = res.active_role;
+        localStorage.setItem('smart_lms_session', JSON.stringify(SESSION));
+        document.getElementById('appUserRole').textContent = roleCode;
+        showToast('Role aktif diubah ke ' + roleCode);
+        openTab('dashboard');
+      } else showToast(res.error, 'error');
+    }
+
+    async function logout() {
+      await apiCall({ action: 'logout' });
+      localStorage.removeItem('smart_lms_session');
+      SESSION = null;
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('bg-blue-900'));
+        btn.classList.add('bg-blue-900');
+        openTab(btn.dataset.tab);
+      });
+    });
+
+    async function openTab(tab) {
+      const main = document.getElementById('mainContent');
+      document.getElementById('pageTitle').textContent = {
+        dashboard: 'Dashboard',
+        users: 'Manajemen Pengguna',
+        announcements: 'Pengumuman',
+        ai: 'Asisten Gemini AI',
+        school: 'Profil Sekolah'
+      }[tab] || 'Dashboard';
+
+      if (tab === 'dashboard') {
+        const res = await apiCall({ action: 'get_dashboard' });
+        if (!res.ok) return showToast(res.error, 'error');
+        const s = res.stats;
+        main.innerHTML = `
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            ${[['Total Pengguna', s.total_users], ['Akun Aktif', s.active_users], ['Rombel/Kelas', s.total_classes],
+               ['Materi Ajar', s.total_materials], ['Tugas', s.total_assignments], ['Ujian CBT', s.total_exams]]
+              .map(([k, v]) => `<div class="bg-white rounded-2xl border border-slate-200 p-5"><div class="text-xs text-slate-500">${k}</div><div class="text-2xl font-bold mt-1">${v}</div></div>`).join('')}
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <h3 class="font-bold mb-3">Aktivitas Terbaru</h3>
+            <ul class="divide-y divide-slate-100 text-sm">
+              ${(res.recent_logs || []).map(l => `<li class="py-2 flex justify-between"><span><strong>${l.action}</strong> — ${l.detail}</span><span class="text-xs text-slate-400">${l.created_at}</span></li>`).join('') || '<li class="py-2 text-slate-400">Belum ada aktivitas.</li>'}
+            </ul>
+          </div>`;
+      }
+
+      if (tab === 'users') {
+        const res = await apiCall({ action: 'get_users' });
+        if (!res.ok) return main.innerHTML = `<div class="bg-white p-6 rounded-2xl border text-red-600">${res.error}</div>`;
+        main.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <h3 class="font-bold mb-3">Daftar Akun Pengguna</h3>
+            <div class="overflow-x-auto"><table class="w-full text-sm text-left">
+              <thead><tr class="border-b text-slate-500"><th class="py-2">Username</th><th>Nama</th><th>Role</th><th>Status</th></tr></thead>
+              <tbody class="divide-y">
+                ${res.users.map(u => `<tr><td class="py-2 font-medium">${u.username}</td><td>${u.full_name}</td><td>${u.roles.join(', ')}</td><td>${u.is_active ? 'Aktif' : 'Nonaktif'}</td></tr>`).join('')}
+              </tbody>
+            </table></div>
+          </div>`;
+      }
+
+      if (tab === 'announcements') {
+        const res = await apiCall({ action: 'get_announcements' });
+        main.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <h3 class="font-bold">Pengumuman Sekolah</h3>
+            ${(res.announcements || []).map(a => `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><div class="font-semibold">${a.title}</div><div class="text-sm text-slate-600 mt-1">${a.body}</div><div class="text-xs text-slate-400 mt-2">${a.created_at}</div></div>`).join('') || '<p class="text-sm text-slate-400">Belum ada pengumuman.</p>'}
+          </div>`;
+      }
+
+      if (tab === 'ai') {
+        main.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+            <h3 class="font-bold">Asisten Pembelajaran Gemini AI</h3>
+            <select id="aiMode" class="w-full md:w-72 border border-slate-300 rounded-xl px-3 py-2 text-sm">
+              <option>Ide Pembelajaran</option>
+              <option>Penyusunan Tujuan Pembelajaran (TP)</option>
+              <option>Pembuatan Bank Soal CBT</option>
+              <option>Pembuatan Rubrik Penilaian</option>
+              <option>Pembuatan Materi Pembelajaran</option>
+              <option>Ide Aktivitas Pembelajaran</option>
+            </select>
+            <textarea id="aiPrompt" rows="4" class="w-full border border-slate-300 rounded-xl p-3 text-sm" placeholder="Contoh: Buatkan 5 soal pilihan ganda IPAS kelas 5 tentang ekosistem beserta kunci jawaban."></textarea>
+            <button onclick="runAI()" id="btnAI" class="px-5 py-2.5 rounded-xl text-white text-sm font-semibold" style="background:#1d4ed8">Proses dengan Gemini AI</button>
+            <pre id="aiOutput" class="whitespace-pre-wrap bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm hidden"></pre>
+          </div>`;
+      }
+
+      if (tab === 'school') {
+        const res = await apiCall({ action: 'get_school_profile' });
+        const s = res.school || {};
+        main.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-2 text-sm">
+            <h3 class="font-bold text-base mb-2">Profil Sekolah</h3>
+            <div><strong>Nama Sekolah:</strong> ${s.name || '-'}</div>
+            <div><strong>NPSN:</strong> ${s.npsn || '-'}</div>
+            <div><strong>Kepala Sekolah:</strong> ${s.principal_name || '-'}</div>
+            <div><strong>Telepon:</strong> ${s.phone || '-'}</div>
+            <div><strong>Email:</strong> ${s.email || '-'}</div>
+            <div><strong>Alamat:</strong> ${s.address || '-'}</div>
+          </div>`;
+      }
+      lucide.createIcons();
+    }
+
+    async function runAI() {
+      const btn = document.getElementById('btnAI');
+      const out = document.getElementById('aiOutput');
+      btn.disabled = true; btn.textContent = 'AI sedang bekerja...';
+      out.classList.add('hidden');
+      const res = await apiCall({
+        action: 'ai_generate',
+        mode: document.getElementById('aiMode').value,
+        prompt: document.getElementById('aiPrompt').value
+      });
+      btn.disabled = false; btn.textContent = 'Proses dengan Gemini AI';
+      if (!res.ok) return showToast(res.error, 'error');
+      out.textContent = res.result;
+      out.classList.remove('hidden');
+    }
+
+    if (SESSION?.token) enterApp();
+    else lucide.createIcons();
+  </script>
+</body>
+</html>
