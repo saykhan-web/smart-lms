@@ -642,6 +642,45 @@ function closeModal() {
 }
 function openConfirm(title, message, onOk) {
   document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-message').textContent = message;
+  confirmCallback = onOk;
+  document.getElementById('confirm-root').classList.remove('hidden');
+}
+function resolveConfirm(ok) {
+  document.getElementById('confirm-root').classList.add('hidden');
+  if (ok && typeof confirmCallback === 'function') confirmCallback();
+  confirmCallback = null;
+}
+
+// =========================================================================
+// SCHOOL PROFILE SYNC & CLOCK
+// =========================================================================
+function syncSchoolProfileUI() {
+  const sp = state.school_profile;
+  document.getElementById('login-logo').textContent = sp.logo_initials || 'SL';
+  document.getElementById('sidebar-logo').textContent = sp.logo_initials || 'SL';
+  document.getElementById('login-school-name').textContent = sp.name;
+  document.getElementById('sidebar-school-sub').textContent = sp.name;
+  document.getElementById('login-school-npsn').textContent = `NPSN: ${sp.npsn}`;
+  document.getElementById('login-school-phone').textContent = `Telp: ${sp.phone}`;
+  document.getElementById('login-school-email').textContent = `Email: ${sp.email}`;
+}
+setInterval(() => {
+  const el = document.getElementById('wib-clock');
+  if (el) el.textContent = new Date().toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' });
+}, 1000);
+
+// =========================================================================
+// AUTHENTICATION (NO PUBLIC REGISTER, NO DEMO BUTTONS)
+// =========================================================================
+function togglePasswordVisibility(inputId, btn) {
+  const input = document.getElementById(inputId);
+  const isPwd = input.type === 'password';
+  input.type = isPwd ? 'text' : 'password';
+  btn.innerHTML = `<i data-lucide="${isPwd ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+  lucide.createIcons();
+}
+
 async function handleLogin(e) {
   e.preventDefault();
   const username = document.getElementById('login-username').value.trim();
@@ -1959,7 +1998,7 @@ function renderAI(el) {
   el.innerHTML = `
     <div class="bg-white rounded-2xl border border-slate-200 p-6 max-w-4xl">
       <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="sparkles" class="w-5 h-5 text-[#1d4ed8]"></i> AI Learning Assistant (Gemini API Backend)</h3>
-      <p class="text-xs text-slate-500 mt-1 mb-4">Mengirim permintaan ke endpoint backend <code>./api/index.php?action=ai_generate</code>. API Key disimpan aman di server dan tidak ditampilkan di frontend.</p>
+      <p class="text-xs text-slate-500 mt-1 mb-4">Mengirim permintaan ke endpoint backend Google Apps Script (<code>action: ai_generate</code>). API Key disimpan aman di Script Properties server dan tidak ditampilkan di frontend.</p>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
         <div><label class="text-xs font-semibold">Mode AI</label><select id="ai-mode" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm">${modes.map(m => `<option>${m}</option>`).join('')}</select></div>
         <div><label class="text-xs font-semibold">Jenjang</label><select id="ai-level" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 text-sm"><option>SD</option><option>SMP</option><option selected>SMA</option><option>SMK</option></select></div>
